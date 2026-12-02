@@ -1,7 +1,9 @@
 """
     plot_poly(ip::InvariantPolyhedron) -> Plot
 
-plota um poliedro p-invariante definido por `ip`. O poliedro deve estar em 2D.
+Plot the 2D invariant polyhedron `ip`.
+
+See also [`plot_trajectory`](@ref).
 """
 function plot_poly(ip::InvariantPolyhedron)
     size(ip.F, 2) == 2 ||
@@ -18,10 +20,12 @@ function plot_poly(ip::InvariantPolyhedron)
 end
 
 """
-    plot_poly(ip1::InvariantPolyhedron, ip2::InvariantPolyhedron; label1, label2, legendpos) -> Plot
+    plot_poly(ip1::InvariantPolyhedron, ip2::InvariantPolyhedron;
+              label1="Poliedro Invariante", label2="Poliedro Auxiliar",
+              title="Polyhedrons", legendpos=:bottomright) -> Plot
 
-plota dois poliedros p-invariantes `ip1` e `ip2` em 2D, com um rótulo para cada um.
-A posição da legenda pode ser definida por `legendpos` (padrão: `:bottomright`).
+Plot the 2D invariant polyhedra `ip1` and `ip2` in one figure, using `label1`
+and `label2` as their labels and placing the legend at `legendpos`.
 """
 function plot_poly(ip1::InvariantPolyhedron, ip2::InvariantPolyhedron;
                    label1="Poliedro Invariante", label2="Poliedro Auxiliar", title="Polyhedrons", legendpos=:bottomright)
@@ -54,9 +58,7 @@ end
 """
     plot_poly(inq_matrix, w) -> Plot
 
-plota um poliedro definido pela inequação
-
-    inq_matrix <= w
+Plot the 2D polyhedron defined by `inq_matrix * x <= w`.
 """
 function plot_poly(inq_matrix, w)
     poly_F = get_shape(inq_matrix, w)

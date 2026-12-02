@@ -1,30 +1,48 @@
 
 """
-    is_pinvariant(system::SLIT, X; U=nothing, time=10, ms_seed=0, return_model=false) -> InvariantPolyhedron
+    is_pinvariant(system::SLIT, X; <keyword arguments>) -> InvariantPolyhedron
+    is_pinvariant(system::SystemDelayed, X; <keyword arguments>) -> InvariantPolyhedron
+    is_pinvariant(system::LTIDisturbanceDelayedInput, X, D; <keyword arguments>) -> InvariantPolyhedron
 
-Verifica se o poliedro X é p-invariante w.r.t
+Check whether the polyhedron `X` is positively invariant for `system`, a
+concrete subtype of `System`. Accepted types are `SLIT`, `SystemDelayed`, and
+`LTIDisturbanceDelayedInput`; `LTIDisturbance` is not supported.
 
-    x[k+1] = system.A*x[k] + system.B*u[k]
-    y[k+1] = system.C*x[k]
+The dynamics depend on `system`:
+- `SLIT`: `x[k+1] = system.A*x[k] + system.B*u[k]`
+- `SystemDelayed`: `x[k+1] = system.A*x[k] + system.Ad*u[k-system.d]`
+- `LTIDisturbanceDelayedInput`: `x[k+1] = system.A*x[k] + system.B*u[k-system.d] + system.E*w[k]`
 
-O tipo de realimentação é lido de `system.feedback`:
-  SOF -> u[k] = G*y[k] = G*system.C*x[k]
-  SSF -> u[k] = G*x[k]
-  OL  -> não suportado (não há ganho a otimizar)
+The feedback is read from `system.feedback`:
+- `SOF`: `u[k] = G*system.C*x[k]`
+- `SSF`: `u[k] = G*x[k]`
+- `OL`: not supported.
 
-As restrições são adicionadas pelas funções auxiliares
-`invariance_constraints!` e `input_constraints!` (ambas em modo `find=false`).
-Se `U` for `nothing`, as restrições de entrada são omitidas.
+`X`, `U`, and `D` define polyhedra with unit right-hand sides: `X*x <= 1`,
+`U*u <= 1`, and `D*w <= 1`. The problem is solved with Knitro via NEOS, and
+the computed gain is written to `system.G`.
 
-Após a solução do Knitro o ganho encontrado é escrito em `system.G`.
-Retorna um `InvariantPolyhedron` com o valor de lambda e as representações do
-poliedro.
+# Arguments
+- `system::System`: system to analyze; a concrete subtype of `System` (`SLIT`,
+  `SystemDelayed`, or `LTIDisturbanceDelayedInput`).
+- `X::Matrix`: state constraint polyhedron, interpreted as `X*x <= 1`.
+- `D::Matrix`: disturbance polyhedron, interpreted as `D*w <= 1`; required
+  only for `LTIDisturbanceDelayedInput`.
 
-Com `return_model=true` o modelo JuMP é retornado antes da otimização.
+# Keyword arguments
+- `U=nothing`: input constraint matrix; input constraints are omitted when
+  `nothing`.
+- `time=10`: Knitro time limit in minutes.
+- `ms_seed=0`: Knitro multistart seed.
+- `return_model=false`: return the `JuMP.Model` before optimization instead of
+  solving.
 
-X é o poliedro a ser verificado
-U é a restrição na entrada (opcional)
+# Returns
+`InvariantPolyhedron` if `X` is invariant; otherwise an error is thrown. With
+`return_model=true`, returns the `JuMP.Model`.
 """
+function is_pinvariant end
+
 function is_pinvariant(system::SLIT, X::Matrix;
                        U::Union{Matrix,Nothing}=nothing,
                        time::Real=10,
@@ -63,31 +81,6 @@ function is_pinvariant(system::SLIT, X::Matrix;
 end
 
 
-"""
-    is_pinvariant(system::SystemDelayed, X; U=nothing, time=10, ms_seed=0, return_model=false) -> InvariantPolyhedron
-
-Verifica se o poliedro X é p-invariante w.r.t
-
-    x[k+1] = system.A*x[k] + system.Ad*x[k - system.d]
-
-O tipo de realimentação é lido de `system.feedback`:
-
-  SOF -> u[k] = G*system.C*x[k]
-  SSF -> u[k] = G*x[k]
-  OL  -> não suportado (não há ganho a otimizar)
-
-As restrições são adicionadas pelas funções auxiliares
-`invariance_constraints!` e `input_constraints!` (ambas em modo `find=false`).
-Se `U` for `nothing`, as restrições de entrada são omitidas.
-
-Após a solução do Knitro o ganho encontrado é escrito em `system.G`.
-Retorna um `InvariantPolyhedron` com todas as representações relevantes e o
-lambda.
-
-Com `return_model=true` retorna um JuMP.Model resultante do problema de otimização
-
-Onde system.d é o tamanho do atraso
-"""
 function is_pinvariant(system::SystemDelayed, X::Matrix;
                        U::Union{Matrix,Nothing}=nothing,
                        time::Real=10,
@@ -126,36 +119,6 @@ function is_pinvariant(system::SystemDelayed, X::Matrix;
 end
 
 
-"""
-    is_pinvariant(system::LTIDisturbanceDelayedInput, X, D; U=nothing, time=10, ms_seed=0, return_model=false) -> InvariantPolyhedron
-
-Verifica se o poliedro X é p-invariante w.r.t
-
-    x[k+1] = system.A*x[k] + system.B*u[k] + system.E*w[k]
-    y[k+1] = system.C*x[k]
-
-com entrada atrasada de `system.d` amostras.
-
-O tipo de realimentação é lido de `system.feedback`:
-
-  SOF -> u[k] = G*system.C*x[k]
-  SSF -> u[k] = G*x[k]
-  OL  -> não suportado (não há ganho a otimizar)
-
-As restrições são adicionadas pelas funções auxiliares
-`invariance_constraints!` e `input_constraints!` (ambas em modo `find=false`).
-Se `U` for `nothing`, as restrições de entrada são omitidas.
-
-Após a solução do Knitro o ganho encontrado é escrito em `system.G`.
-Retorna um `InvariantPolyhedron` com o valor de lambda e as representações do
-poliedro.
-
-Com `return_model=true` o modelo JuMP é retornado antes da otimização.
-
-X é o poliedro a ser verificado
-D é o poliedro da perturbação
-U é a restrição na entrada (opcional)
-"""
 function is_pinvariant(system::LTIDisturbanceDelayedInput, X::Matrix, D::Matrix;
                        U::Union{Matrix,Nothing}=nothing,
                        time::Real=10,

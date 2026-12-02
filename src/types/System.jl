@@ -1,18 +1,37 @@
+"""
+    abstract type System
+
+Abstract supertype for the discrete-time LTI systems in this package.
+Concrete subtypes are [`SLIT`](@ref), [`SystemDelayed`](@ref),
+[`LTIDisturbance`](@ref), and [`LTIDisturbanceDelayedInput`](@ref).
+
+Use [`set_feedback!`](@ref) to change the feedback mode of a system.
+"""
 abstract type System end
 
+"""
+    @enum Feedback SOF SSF OL
+
+Feedback mode of a [`System`](@ref):
+
+- `SOF`: static output feedback, `u[k] = G*C*x[k]`.
+- `SSF`: static state feedback, `u[k] = G*x[k]`.
+- `OL`: open loop, no feedback.
+"""
 @enum Feedback SOF SSF OL
 
 """
-A Linear Time Invariant System defined in the space state as:
+    mutable struct SLIT <: System
 
-  x[k+1] = Ax[k] + Bu[k]
-  y[k] = Cx[k]
+Represents a discrete-time LTI system
 
-Where u[k] depends on the feedback indication
-  SOF -> u[k] = Gy[k] = GCx[k]
-  SSF -> u[k] = Gx[k]
-  OL  -> There is no feedback, it's a open-loop system 
+    x[k+1] = A*x[k] + B*u[k]
+    y[k]   = C*x[k]
 
+where `feedback` is `SOF` (`u[k] = G*C*x[k]`), `SSF` (`u[k] = G*x[k]`), or `OL`
+(no feedback). The gain `G` is initialized to ones with dimensions given by
+[`gdims`](@ref). Construct with `SLIT(A, B, C[, feedback])`; `feedback`
+defaults to `OL`.
 """
 mutable struct SLIT <: System
   A::Matrix{Float64}
@@ -92,17 +111,17 @@ end
 
 
 """
-A Linear Time Invariant System defined in the space state.
-The input u[k] is delayed "d" samples.
+    mutable struct SystemDelayed <: System
 
-  x[k+1] = Ax[k] + Adu[k-d]
-  y[k] = Cx[k]
+Represents a discrete-time LTI system with input delayed by `d` samples
 
-Where u[k] depends on the feedback indication
-  SOF -> u[k] = Gy[k] = GCx[k]
-  SSF -> u[k] = Gx[k]
-  OL  -> There is no feedback, it's a open-loop system 
+    x[k+1] = A*x[k] + Ad*u[k-d]
+    y[k]   = C*x[k]
 
+where `feedback` is `SOF` (`u[k] = G*C*x[k]`), `SSF` (`u[k] = G*x[k]`), or `OL`
+(no feedback). The gain `G` is initialized to ones with dimensions given by
+[`gdims`](@ref). Construct with `SystemDelayed(A, Ad, C, d[, feedback])`;
+`feedback` defaults to `OL`.
 """
 mutable struct SystemDelayed <: System
   A::Matrix{Float64}
@@ -132,17 +151,18 @@ function set_feedback!(sys::SystemDelayed, feedback::Feedback)
 end
 
 """
-A Linear Time Invariant System defined in the space state, with a disturbance signal w(k).
+    mutable struct LTIDisturbance <: System
 
-  x(k+1) = Ax(k) + Bu(k) + Ew(k)
-  y(k) = Cx(k)
+Represents a discrete-time LTI system with disturbance `w[k]`
 
-Where u[k] depends on the feedback indication
-  SOF -> u[k] = Gy[k] = GCx[k]
-  SSF -> u[k] = Gx[k]
-  OL  -> There is no feedback, it's a open-loop system 
+    x[k+1] = A*x[k] + B*u[k] + E*w[k]
+    y[k]   = C*x[k]
+
+where `feedback` is `SOF` (`u[k] = G*C*x[k]`), `SSF` (`u[k] = G*x[k]`), or `OL`
+(no feedback). The gain `G` is initialized to ones with dimensions given by
+[`gdims`](@ref). Construct with `LTIDisturbance(A, B, E, C[, feedback])`;
+`feedback` defaults to `OL`.
 """
-
 mutable struct LTIDisturbance <: System
   A::Matrix
   B::Matrix
@@ -172,18 +192,20 @@ function set_feedback!(sys::LTIDisturbance, feedback::Feedback)
 end
 
 """
-A Linear Time Invariant System defined in the space state,
-with a disturbance signal w(k) and delayed input.
+    mutable struct LTIDisturbanceDelayedInput <: System
 
-  x(k+1) = Ax(k) + Bu(k-d) + Ew(k)
-  y(k) = Cx(k)
+Represents a discrete-time LTI system with input delayed by `d` samples and
+disturbance `w[k]`
 
-Where u[k] depends on the feedback indication
-  SOF -> u[k] = Gy[k] = GCx[k]
-  SSF -> u[k] = Gx[k]
-  OL  -> There is no feedback, it's a open-loop system 
+    x[k+1] = A*x[k] + B*u[k-d] + E*w[k]
+    y[k]   = C*x[k]
+
+where `feedback` is `SOF` (`u[k] = G*C*x[k]`), `SSF` (`u[k] = G*x[k]`), or `OL`
+(no feedback). The gain `G` is initialized to ones with dimensions given by
+[`gdims`](@ref). Construct with
+`LTIDisturbanceDelayedInput(A, B, E, C, d[, feedback])`; `feedback` defaults
+to `OL`.
 """
-
 mutable struct LTIDisturbanceDelayedInput <: System
   A::Matrix
   B::Matrix

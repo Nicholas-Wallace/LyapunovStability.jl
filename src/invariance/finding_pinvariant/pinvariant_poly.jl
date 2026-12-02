@@ -1,23 +1,46 @@
 """
-    finding_L_pinvariant(system::SLIT, U, X; ll = 6, t = 8, pond = 0.02, return_model = false) -> InvariantPolyhedron
+    pinvariant_poly(system::SLIT, X; kwargs...) -> InvariantPolyhedron
+    pinvariant_poly(system::SystemDelayed, X; kwargs...) -> InvariantPolyhedron
+    pinvariant_poly(system::LTIDisturbanceDelayedInput, X, D; kwargs...) -> InvariantPolyhedron
 
-`U` pode ser uma `Matrix` ou `nothing` (nesse último caso, também se pode chamar
-`finding_L_pinvariant(system, X; ...)`).
+Find a polyhedron `F*x <= 1` that is positively invariant for `system`, a
+concrete subtype of `System`, and contained in the state constraints `X`.
+Accepted types are `SLIT`, `SystemDelayed`, and `LTIDisturbanceDelayedInput`;
+`LTIDisturbance` is not supported.
 
-Procuramos um poliedro de f linhas que seja invariante w.r.t
+The dynamics and feedback are the same as in `is_pinvariant`. `SOF` and `SSF`
+are supported; `OL` is not. The problem is solved with Knitro via NEOS, and the
+computed gain is written to `system.G`.
 
-    x[k+1] = system.A*x[k] + system.B*u[k]
-    y[k+1] = system.C*x[k]
+# Arguments
+- `system::System`: system to analyze; a concrete subtype of `System` (`SLIT`,
+  `SystemDelayed`, or `LTIDisturbanceDelayedInput`).
+- `X::Matrix`: state constraint polyhedron, interpreted as `X*x <= 1`.
+- `D::Matrix`: disturbance polyhedron, interpreted as `D*w <= 1`; required
+  only for `LTIDisturbanceDelayedInput`.
 
-X é o poliedro de restrições 
+# Keyword arguments
+- `U=nothing`: input constraint matrix, interpreted as `U*u <= 1`; input
+  constraints are omitted when `nothing`.
+- `lf=6`: number of rows of the searched `F` matrix.
+- `t=8`: number of expansion directions passed to `enl`.
+- `pond=0.02`: weight between `lambda` and the expansion term passed to `enl`.
+- `time=10`: Knitro time limit in minutes.
+- `ms_seed=0`: Knitro multistart seed.
+- `F_init=nothing`: optional `lf × n` initial guess for `F`; disables
+  multistart.
+- `return_model=false`: return the `JuMP.Model` before optimization instead of
+  solving.
+- `enl=eq_spaced_vet_enl!`: expansion function called as
+  `enl(model; X=X, kwargs...)`; custom functions may accept additional keyword
+  arguments.
 
-Essa função suporta realimentação de estado e de saída
-
-Retorna um `InvariantPolyhedron` com o poliedro encontrado (`L x <= ones(ll)`),
-o ganho encontrado (escrito em `system.G`) e o valor de lambda.
-
-Com o return_model = true, a função retorna o JuMP.Model resultante, que pode ser utilizado para testar as restrições com as variáveis auxiliares criadas 
+# Returns
+`InvariantPolyhedron` with the found `F`, `lambda`, and updated `system.G` if a
+solution is found; otherwise an error is thrown. With `return_model=true`,
+returns the `JuMP.Model`.
 """
+function pinvariant_poly end
 
 function pinvariant_poly(system::SLIT, X::Matrix; kwargs...)
 

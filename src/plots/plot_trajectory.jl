@@ -1,3 +1,11 @@
+"""
+    plot_trajectory(ip::InvariantPolyhedron, traj::Matrix{Float64}) -> Plot
+
+Plot the 2D invariant polyhedron `ip` and overlay the state trajectory `traj`,
+where each column is one state and the first two components are plotted.
+
+See also [`plot_trajectory!`](@ref), [`plot_poly`](@ref).
+"""
 function plot_trajectory(ip::InvariantPolyhedron, traj::Matrix{Float64})
   plt = plot_poly(ip)
 
@@ -7,6 +15,14 @@ function plot_trajectory(ip::InvariantPolyhedron, traj::Matrix{Float64})
 end
 
 
+"""
+    plot_trajectory!(plt, traj::Matrix{Float64}) -> Plot
+
+Add the state trajectory `traj` to the existing plot `plt`, marking its initial
+state in green and final state in black.
+
+See also [`plot_trajectory`](@ref).
+"""
 function plot_trajectory!(plt, traj::Matrix{Float64})
   plot!(plt, traj[1, :], traj[2, :],
         seriestype = :path,          # connects points with lines

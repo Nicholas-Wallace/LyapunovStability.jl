@@ -8,25 +8,16 @@ end
 """
     trajectory(system::SLIT, x0, passos) -> Matrix{Float64}
 
-Gera a trajetória dos estados do sistema `SLIT` em malha fechada. A dinâmica
-depende da realimentação escolhida em `system.feedback`:
+Simulate `passos` steps of the closed-loop `SLIT` system starting from the last
+state in `x0`. The dynamics depend on `system.feedback`:
 
-    SOF -> x[k+1] = (A + B*G*C)*x[k]   (u[k] = G*C*x[k])
-    SSF -> x[k+1] = (A + B*G)  *x[k]   (u[k] = G*x[k])
-    OL  -> x[k+1] =  A         *x[k]   (sem realimentação)
+    SOF -> x[k+1] = (A + B*G*C) * x[k]
+    SSF -> x[k+1] = (A + B*G)   * x[k]
+    OL  -> x[k+1] =  A          * x[k]
 
-onde `A = system.A`, `B = system.B`, `C = system.C` e `G = system.G`.
-
-`passos` é o número de iterações. `x0` pode ser:
-- uma matriz `n × L`, com cada coluna sendo um estado; ou
-- um vetor de estados (ex.: `[x_init]` ou uma lista de estados), ou ainda um
-  único estado (vetor de números).
-
-A simulação parte do último estado de `x0`. Cada estado deve ter `n`
-componentes, onde `n = size(A, 1)`.
-
-Retorna uma matriz `n × K`, onde cada coluna é um estado (componentes nas
-linhas) e `K = length(x0) + passos`; as condições iniciais são mantidas.
+`x0` may be a single state or a matrix with one state per column; each state
+must have `size(A, 1)` components. Returns the initial states followed by the
+simulated states, one state per column.
 """
 function trajectory(system::SLIT, x0::Matrix, passos)
     _check_state_dim(x0, size(system.A, 1))
@@ -59,26 +50,17 @@ end
 """
     trajectory(system::SystemDelayed, x0, passos) -> Matrix{Float64}
 
-Gera a trajetória dos estados do sistema linear com atraso. A dinâmica
-depende da realimentação escolhida em `system.feedback`:
+Simulate `passos` steps of the delayed closed-loop system starting from the
+last state in `x0`. The dynamics depend on `system.feedback`:
 
-    SOF -> x[k+1] = A*x[k] + Ad*G*C*x[k-d]  (u[k] = G*C*x[k])
-    SSF -> x[k+1] = A*x[k] + Ad*G*x[k-d]    (u[k] = G*x[k])
-    OL  -> x[k+1] = A*x[k]                  (sem realimentação)
+    SOF -> x[k+1] = A*x[k] + Ad*G*C*x[k-d]
+    SSF -> x[k+1] = A*x[k] + Ad*G*x[k-d]
+    OL  -> x[k+1] = A*x[k]
 
-onde `A = system.A`, `Ad = system.Ad`, `C = system.C` e `G = system.G`.
-
-`passos` é o número de iterações. `x0` pode ser:
-- uma matriz `n × L`, com cada coluna sendo um estado; ou
-- um vetor de estados (ex.: `[x_init]` ou uma lista de estados), ou ainda um
-  único estado (vetor de números).
-
-A simulação parte do último estado de `x0`. Cada estado deve ter `n`
-componentes, onde `n = size(A, 1)`, e `x0` deve conter pelo menos `d + 1`
-estados para que o atraso `d = system.d` seja acessível.
-
-Retorna uma matriz `n × K`, onde cada coluna é um estado (componentes nas
-linhas) e `K = length(x0) + passos`; as condições iniciais são mantidas.
+where `d = system.d`. `x0` may be a single state or a matrix with one state per
+column, and must contain at least `d + 1` states; each state must have
+`size(A, 1)` components. Returns the initial states followed by the simulated
+states, one state per column.
 """
 function trajectory(system::SystemDelayed, x0::Matrix, passos)
     n = size(system.A, 1)
@@ -128,30 +110,18 @@ end
     trajectory(system::LTIDisturbance, x0, passos) -> Matrix{Float64}
     trajectory(system::LTIDisturbance, x0, W, passos) -> Matrix{Float64}
 
-Gera a trajetória dos estados do sistema linear com distúrbio `w(k)`. A dinâmica
-depende da realimentação escolhida em `system.feedback`:
+Simulate `passos` steps of the disturbed closed-loop system starting from the
+last state in `x0`. The dynamics depend on `system.feedback`:
 
-    SOF -> x[k+1] = (A + B*G*C)*x[k] + E*w[k]   (u[k] = G*C*x[k])
-    SSF -> x[k+1] = (A + B*G)  *x[k] + E*w[k]   (u[k] = G*x[k])
-    OL  -> x[k+1] =  A         *x[k] + E*w[k]   (sem realimentação)
+    SOF -> x[k+1] = (A + B*G*C) * x[k] + E*w[k]
+    SSF -> x[k+1] = (A + B*G)   * x[k] + E*w[k]
+    OL  -> x[k+1] =  A          * x[k] + E*w[k]
 
-onde `A = system.A`, `B = system.B`, `E = system.E`, `C = system.C` e
-`G = system.G`.
-
-`W` é uma matriz `q × passos`, onde `q = size(E, 2)`; a coluna `W[:, i]` é o
-distúrbio usado na i-ésima transição simulada. Se `W` for omitido, considera-se
-distúrbio nulo.
-
-`passos` é o número de iterações. `x0` pode ser:
-- uma matriz `n × L`, com cada coluna sendo um estado; ou
-- um vetor de estados (ex.: `[x_init]` ou uma lista de estados), ou ainda um
-  único estado (vetor de números).
-
-A simulação parte do último estado de `x0`. Cada estado deve ter `n`
-componentes, onde `n = size(A, 1)`.
-
-Retorna uma matriz `n × K`, onde cada coluna é um estado (componentes nas
-linhas) e `K = size(x0, 2) + passos`; as condições iniciais são mantidas.
+`W` is a `q × passos` matrix whose columns are the disturbances, with
+`q = size(E, 2)`; if omitted, zero disturbances are used. `x0` may be a single
+state or a matrix with one state per column; each state must have `size(A, 1)`
+components. Returns the initial states followed by the simulated states, one
+state per column.
 """
 function trajectory(system::LTIDisturbance, x0::Matrix, W::AbstractMatrix, passos)
     n = size(system.A, 1)
@@ -195,31 +165,19 @@ end
     trajectory(system::LTIDisturbanceDelayedInput, x0, passos) -> Matrix{Float64}
     trajectory(system::LTIDisturbanceDelayedInput, x0, W, passos) -> Matrix{Float64}
 
-Gera a trajetória dos estados do sistema linear com distúrbio `w(k)` e entrada
-atrasada. A dinâmica depende da realimentação escolhida em `system.feedback`:
+Simulate `passos` steps of the disturbed system with delayed input starting
+from the last state in `x0`. The dynamics depend on `system.feedback`:
 
-    SOF -> x[k+1] = A*x[k] + B*G*C*x[k-d] + E*w[k]  (u[k] = G*C*x[k])
-    SSF -> x[k+1] = A*x[k] + B*G*x[k-d]   + E*w[k]  (u[k] = G*x[k])
-    OL  -> x[k+1] = A*x[k]                + E*w[k]  (sem realimentação)
+    SOF -> x[k+1] = A*x[k] + B*G*C*x[k-d] + E*w[k]
+    SSF -> x[k+1] = A*x[k] + B*G*x[k-d]   + E*w[k]
+    OL  -> x[k+1] = A*x[k]                + E*w[k]
 
-onde `A = system.A`, `B = system.B`, `E = system.E`, `C = system.C`,
-`G = system.G` e `d = system.d`.
-
-`W` é uma matriz `q × passos`, onde `q = size(E, 2)`; a coluna `W[:, i]` é o
-distúrbio usado na i-ésima transição simulada. Se `W` for omitido, considera-se
-distúrbio nulo.
-
-`passos` é o número de iterações. `x0` pode ser:
-- uma matriz `n × L`, com cada coluna sendo um estado; ou
-- um vetor de estados (ex.: `[x_init]` ou uma lista de estados), ou ainda um
-  único estado (vetor de números).
-
-A simulação parte do último estado de `x0`. Cada estado deve ter `n`
-componentes, onde `n = size(A, 1)`, e `x0` deve conter pelo menos `d + 1`
-estados para que o atraso `d = system.d` seja acessível.
-
-Retorna uma matriz `n × K`, onde cada coluna é um estado (componentes nas
-linhas) e `K = size(x0, 2) + passos`; as condições iniciais são mantidas.
+where `d = system.d`. `W` is a `q × passos` matrix whose columns are the
+disturbances, with `q = size(E, 2)`; if omitted, zero disturbances are used.
+`x0` may be a single state or a matrix with one state per column, and must
+contain at least `d + 1` states; each state must have `size(A, 1)` components.
+Returns the initial states followed by the simulated states, one state per
+column.
 """
 function trajectory(system::LTIDisturbanceDelayedInput, x0::Matrix, W::AbstractMatrix, passos)
     n = size(system.A, 1)

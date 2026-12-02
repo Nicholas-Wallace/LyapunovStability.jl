@@ -29,7 +29,7 @@ makedocs(
 
 # Deployment will be configured once the repository rename and
 # DOCUMENTER_KEY setup are complete.
-# deploydocs(
-#     repo = "github.com/Nicholas-Wallace/LyapunovStability.jl.git",
-#     devbranch = "main",
-# )
+ deploydocs(
+     repo = "github.com/Nicholas-Wallace/LyapunovStability.jl.git",
+     devbranch = "main",
+ )
