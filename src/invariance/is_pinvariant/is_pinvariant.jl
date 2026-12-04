@@ -50,7 +50,7 @@ function is_pinvariant(system::SLIT, X::Matrix;
                        return_model::Bool=false)
 
   model = Model() do
-    return NEOSServer.Optimizer(; email="wallace.lopes.162@ufrn.edu.br", solver="Knitro")
+    return NEOSServer.Optimizer(; email="email@example.com", solver="Knitro")
   end
 
   _set_knitro_options!(model; time=time, ms_seed=ms_seed)
@@ -88,7 +88,7 @@ function is_pinvariant(system::SystemDelayed, X::Matrix;
                        return_model::Bool=false)
 
   model = Model() do
-    return NEOSServer.Optimizer(; email="wallace.lopes.162@ufrn.edu.br", solver="Knitro")
+    return NEOSServer.Optimizer(; email="email@example.com", solver="Knitro")
   end
 
   _set_knitro_options!(model; time=time, ms_seed=ms_seed)
@@ -126,7 +126,7 @@ function is_pinvariant(system::LTIDisturbanceDelayedInput, X::Matrix, D::Matrix;
                        return_model::Bool=false)
 
   model = Model() do
-    return NEOSServer.Optimizer(; email="wallace.lopes.162@ufrn.edu.br", solver="Knitro")
+    return NEOSServer.Optimizer(; email="email@example.com", solver="Knitro")
   end
 
   _set_knitro_options!(model; time=time, ms_seed=ms_seed)

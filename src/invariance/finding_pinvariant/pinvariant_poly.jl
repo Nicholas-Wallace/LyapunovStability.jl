@@ -56,7 +56,7 @@ function pinvariant_poly(system::SLIT, X::Matrix; kwargs...)
 
   # creating model
   model = Model() do
-    return NEOSServer.Optimizer(; email="wallace.lopes.162@ufrn.edu.br", solver="Knitro")
+    return NEOSServer.Optimizer(; email="email@example.com", solver="Knitro")
   end
 
   _set_knitro_options!(model; time=time, ms_seed=ms_seed)
@@ -127,7 +127,7 @@ function pinvariant_poly(system::SystemDelayed, X::Matrix; kwargs...)
 
   # creating model
   model = Model() do
-    return NEOSServer.Optimizer(; email="wallace.lopes.162@ufrn.edu.br", solver="Knitro")
+    return NEOSServer.Optimizer(; email="email@example.com", solver="Knitro")
   end
 
   _set_knitro_options!(model; time=time, ms_seed=ms_seed)
@@ -193,7 +193,7 @@ function pinvariant_poly(system::LTIDisturbanceDelayedInput, X::Matrix, D::Matri
 
   # creating model
   model = Model() do
-    return NEOSServer.Optimizer(; email="wallace.lopes.162@ufrn.edu.br", solver="Knitro")
+    return NEOSServer.Optimizer(; email="email@example", solver="Knitro")
   end
 
   _set_knitro_options!(model; time=time, ms_seed=ms_seed)
