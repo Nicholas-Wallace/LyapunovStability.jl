@@ -8,3 +8,4 @@ LyapunovStability = {path = "/Users/nicholaswallace/Documents/trabuco/LyapunovSt
 
 [compat]
 Documenter = "1"
+DocumenterTools = "0.1.21"
